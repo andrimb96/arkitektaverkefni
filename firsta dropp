@@ -1,0 +1,808 @@
+import React, { useState } from 'react';
+import { BookOpen, Calendar, CheckCircle2, FileText, Mail, AlertCircle, Clock, Ruler, Calculator, Home, Hammer, Award, Image as ImageIcon, CheckSquare, UserCheck, Target, Maximize, ArrowRightLeft, Square, Box, Percent, Star, Camera } from 'lucide-react';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('um_verkefni');
+  
+  // Ástand fyrir reiknivélar
+  const [scaleFactor, setScaleFactor] = useState(50);
+  const [calc1Meters, setCalc1Meters] = useState('');
+  const [calc2Cm, setCalc2Cm] = useState('');
+  const [a4Length, setA4Length] = useState('');
+
+  // Reikna metra -> cm á líkani
+  const getModelCm = () => {
+    if (!calc1Meters || isNaN(parseFloat(calc1Meters))) return "0";
+    const cm = parseFloat(calc1Meters) * 100;
+    return (cm / scaleFactor).toLocaleString('is-IS', { maximumFractionDigits: 1 });
+  };
+
+  // Reikna cm af líkani -> metra í raunveruleika
+  const getRealMeters = () => {
+    if (!calc2Cm || isNaN(parseFloat(calc2Cm))) return "0";
+    const realCm = parseFloat(calc2Cm) * scaleFactor;
+    return (realCm / 100).toLocaleString('is-IS', { maximumFractionDigits: 2 });
+  };
+
+  // Reikna stækkun frá A4 í A3 (margfalda með rótinni af 2 eða ca 1.414)
+  const getA3Length = () => {
+    if (!a4Length || isNaN(parseFloat(a4Length))) return "0";
+    return (parseFloat(a4Length) * 1.414).toLocaleString('is-IS', { maximumFractionDigits: 1 });
+  };
+
+  const projectData = {
+    course: "Stærðfræði 8. bekkur",
+    teacher: "Andri Már",
+    title: "Arkitektaverkefni",
+    subtitle: "Tengjum stærðfræði við raunveruleikann",
+    deadline: "Lok viku 4 (sjá vikuskipulag)",
+    weeks: [
+      { 
+        week: "Vika 1", 
+        days: "3 kennsludagar",
+        title: "Skipulagsvinna", 
+        description: "Þessi fyrsta vika fer mest í að byrja verkefnavinnuna og gera grunnskissuna af húsinu. Passið ykkur að vanda ykkur ekki of mikið á fyrstu teikningunni. Gott er að ákveða saman sem hópur hvernig þið sjáið húsið fyrir ykkur síðan skipta niður verkum þegar að þið eruð komin með grófa mynd til þess að fínpússa húsið.",
+        learningGoals: [
+          "Skýringarmyndir: teiknað skýringarmyndir og unnið með teikningar annarra m.t.t. mælikvarða og hlutfalla.",
+          "Mælieiningar: valið og notað viðeigandi mælieiningar sem unnið er með hverju sinni."
+        ],
+        checklist: [
+          "Hugmynd af húsi komin",
+          "Búið að teikna grófann grunnflöt",
+          "Grófar teikningar af húsinu frá öllum hliðum"
+        ]
+      },
+      { 
+        week: "Vika 2", 
+        days: "5 kennsludagar",
+        title: "Mælingar, hlutföll og útreikningar", 
+        description: "Núna kemur flóknasta þátturinn af verkefninu, það er að byrja á fínu teikningunni af húsinu og öllum útreikningum. Það er mikilvægt að skipuleggja þetta ferli VEL.",
+        learningGoals: [
+          "Útreikningar og mælikvarði: Unnið með flatarmál, mælingar og reiknað út frá réttum mælikvarða."
+        ],
+        checklist: [
+          "Grunnflötur til staðar á A3",
+          "Flatarmálsútreikningar til staðar fyrir öll herbergi",
+          "Setja alla útreikninga snyrtilega upp",
+          "Grunnhúsgögn - Gott að taka fyrir nauðsynleg húsgögn (t.d. eldhús og klósett)",
+          "Hurðar - Taka til greina hurðar og hversu mikið pláss þær taka þegar þær opnast",
+          "Klára hópamat"
+        ]
+      },
+      { 
+        week: "Vika 3 - 4", 
+        days: "4 kennsludagar",
+        title: "Þrívíddarlíkan", 
+        description: "Módel vinna er að mínu mati skemmtilegasti þátturinn af þessu verkefni en hún getur orðið hrein og bein martröð ef allir eru ekki á sömu blaðsíðu. Mikilvægt er að skipta niður verkefnum t.d. vinna 2 og 2 saman að hverri hæð eða jafnvel skipta hópunum niður í mismunandi störf. Lok vikunnar fara allir í Stöðumat með mælingar og útreikninga í huga, þannig það er mikilvægt að vinna jafnt og þétt og læra af hvort öðru.",
+        learningGoals: [
+          "Rannsakað og lýst sambandi á milli teikningar og hlutar í raunverulegri stærð."
+        ],
+        checklist: [
+          "Nýta teikningar af A3 blaði til þess að byrja á grunnfleti módels",
+          "Smíða húsið",
+          "Mála húsið",
+          "Klára sjálfsmat og skila öllum gögnum"
+        ]
+      }
+    ],
+    competences: [
+      {
+        title: "Skýringarmyndir (Rúmfræði)",
+        items: [
+          "Nemandi getur teiknað skýringarmyndir og unnið með teikningar annarra út frá gefnum forsendum, t.d. um mælikvarða, einslögun og hlutföll, rannsakað og lýst sambandi milli teikningar og hlutar."
+        ]
+      },
+      {
+        title: "Mælieiningar (Rúmfræði)",
+        items: [
+          "Nemandi getur útskýrt tengsl mælieininga metrakerfis og túlkað miðað við önnur kerfi."
+        ]
+      }
+    ],
+    requirements: [
+      "Stærðfræðimappa: Inniheldur A4 grunnteikningu og alla útreikninga.",
+      "Tilbúið Pappalíkan: af húsinu, smíðað snyrtilega.",
+      "Útfyllt sjálfs-/hópamat gert af hverjum nemanda."
+    ],
+    rubrics: [
+      {
+        title: "Fagleg viðmið (Arkitektaverkefnið)",
+        rows: [
+          {
+            category: "Grunnmynd af húsi",
+            basic: "Hópurinn teiknar rétta grunnmynd með helstu upplýsingum. Sumar merkingar vantar.",
+            good: "Hópurinn teiknar góðar grunnmyndir með góðum upplýsingum. Smávægileg ónákvæmni í merkingum.",
+            excellent: "Hópurinn teiknar nákvæmar grunnmyndir með öllum nauðsynlegum upplýsingum og framúrskarandi frágangi."
+          },
+          {
+            category: "Mælikvarði og hlutföll",
+            basic: "Notar mælikvarða og hlutföll rétt; gerir einstaka villur.",
+            good: "Notar mælikvarða og hlutföll rétt í flestum verkefnum; smávægileg mistök.",
+            excellent: "Notar mælikvarða og hlutföll alltaf rétt af fullkominni nákvæmni og sýnir djúpan skilning."
+          },
+          {
+            category: "Samband teikningar og hlutar",
+            basic: "Gott samband teikningar og módels í flestum tilfellum. Getur lýst helstu tengslum.",
+            good: "Mjög gott samband teikningar og módels í flestum tilfellum.",
+            excellent: "Fullkomið samræmi milli teikningar og módels. Getur útskýrt nákvæmlega hvernig eitt leiðir af öðru."
+          }
+        ]
+      },
+      {
+        title: "Hópvinna og samstarf",
+        rows: [
+          {
+            category: "Þátttaka, ábyrgð og endurgjöf",
+            basic: "Klárar verkefni sem koma í hans/hennar hlut og samþykkir ákvarðanir hópsins. Tekur við leiðsögn frá kennara eða samnemendum án mótþróa.",
+            good: "Axlar ábyrgð á sínum hluta og aðstoðar aðra ef þörf krefur. Spyr spurninga og tekur mið af hugmyndum annarra. Nýtir endurgjöf til að bæta eigin vinnu.",
+            excellent: "Tekur mikla ábyrgð á heildarmyndinni, skipuleggur vinnu og nýtir fjölbreytileika hópsins til að bæta útkomuna. Leitar virkt eftir gagnrýni og gefur öðrum uppbyggilega endurgjöf."
+          }
+        ]
+      },
+      {
+        title: "Einstaklingur - Lykilhæfni",
+        rows: [
+          {
+            category: "Vinnubrögð, ábyrgð og mistök",
+            basic: "Tekur þátt í umræðum og getur útskýrt eigin skoðun á álitamálum. Vinnur þau verk sem fyrir liggja og fylgir fyrirmælum.",
+            good: "Sýnir sjálfstæði og vinnur af öryggi að lausnum. Lærir af mistökum og heldur ótrauður áfram við að leysa verkefnið.",
+            excellent: "Sýnir afburða sjálfstæði, leiðir umræður og vinnu. Sér mistök sem tækifæri til náms og nýtir þau markvisst til framfara."
+          }
+        ]
+      }
+    ]
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-12">
+      {/* Haus */}
+      <header className="bg-indigo-700 text-white shadow-lg border-b-4 border-indigo-500">
+        <div className="max-w-7xl mx-auto px-6 py-14">
+          <div className="flex items-center gap-2 text-indigo-200 mb-4 font-semibold tracking-wider uppercase text-sm">
+            <BookOpen size={18} />
+            <span>{projectData.course}</span>
+            <span className="mx-2 text-indigo-400">•</span>
+            <span>Kennari: {projectData.teacher}</span>
+          </div>
+          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">{projectData.title}</h1>
+          <p className="text-xl md:text-2xl text-indigo-100 mb-6 font-light">{projectData.subtitle}</p>
+          <div className="flex items-center gap-2 text-indigo-50 bg-indigo-800/60 inline-flex px-5 py-2.5 rounded-full font-medium shadow-inner border border-indigo-600">
+            <Clock size={18} className="text-indigo-300"/>
+            <span>Skil: {projectData.deadline}</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Aðalefni */}
+      <main className="max-w-7xl mx-auto px-6 mt-10">
+        
+        {/* Flipastika (Tabs) */}
+        <div className="flex flex-wrap gap-2 mb-8 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+          {[
+            { id: 'um_verkefni', label: 'Um verkefni', icon: <Home size={18} /> },
+            { id: 'skipulag', label: 'Skipulag', icon: <Calendar size={18} /> },
+            { id: 'hjalpargogn', label: 'Hjálpargögn', icon: <Calculator size={18} /> },
+            { id: 'namsmat', label: 'Námsmat', icon: <Award size={18} /> },
+            { id: 'aukaverkefni', label: 'Aukaverkefni', icon: <Star size={18} /> },
+            { id: 'myndir', label: 'Myndir', icon: <Camera size={18} /> }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 min-w-[200px] flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
+                activeTab === tab.id 
+                  ? 'bg-indigo-600 text-white shadow-md scale-[1.02]' 
+                  : 'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-indigo-700'
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Efni flipa */}
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 md:p-12 min-h-[500px]">
+          
+          {/* 1. YFIRLIT TAB */}
+          {activeTab === 'um_verkefni' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                <FileText className="text-indigo-600" size={32} />
+                Arkitektaverkefni
+              </h2>
+              
+              <div className="text-lg text-slate-700 leading-relaxed space-y-5 mb-10">
+                <p>
+                  Arkitektaverkefnið er lokaverkefni í stærðfræði fyrir 8. bekk. Í þessu verkefni fáið þið tækifæri til að stíga í spor arkitekts og hanna ykkar eigið draumahús frá grunni. Markmiðið er að sýna hvernig bókleg stærðfræði nýtist í raunveruleikanum og hvernig hægt er að nota hana á fjölbreyttan og skemmtilegan hátt.
+                </p>
+                <p>
+                  Nú þegar þið hafið rifjað upp helstu grundvallaratriði rúmfræðinnar höldum við áfram og fáum innblástur með því að skoða mismunandi tegundir arkitektúrs víðs vegar úr heiminum. Við lærum hvernig við getum yfirfært mælingar úr raunveruleikanum yfir í teikningar á blaði.
+                </p>
+                
+                <h3 className="text-xl font-bold text-indigo-900 mt-8 mb-4">Verkefnaferlið skiptist í eftirfarandi skref:</h3>
+                <ul className="space-y-4 list-none pl-0">
+                  <li className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <strong className="text-indigo-700 text-xl block mb-1">Hugmyndavinna og skissur:</strong> Þið byrjið á því að rissa upp fyrstu hugmyndir af grunnfleti hússins og teikna myndir af því frá öllum hliðum.
+                  </li>
+                  <li className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <strong className="text-indigo-700 text-xl block mb-1">Grunnteikning og útreikningar:</strong> Því næst gerið þið nákvæma grunnteikningu á A4 blað þar sem unnið er með alla helstu útreikninga og hlutföll. Hér þurfið þið að átta ykkur á því hversu stórt húsið yrði ef það væri byggt í raunveruleikanum.
+                  </li>
+                  <li className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <strong className="text-indigo-700 text-xl block mb-1">Mælikvarði á A3:</strong> Teikningin er síðan færð yfir á A3 blað í réttum mælikvarða með því að nýta hlutföll.
+                  </li>
+                  <li className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <strong className="text-indigo-700 text-xl block mb-1">Líkangerð:</strong> Hápunktur verkefnisins er þegar teikningarnar lifna við og þið smíðið nákvæmt þrívítt líkan af húsinu úr pappa.
+                  </li>
+                </ul>
+
+                <p className="mt-8">
+                  Í þessu verkefni er ekki aðeins horft til stærðfræðilegrar færni, heldur skipta vönduð vinnubrögð, lausnamiðuð hugsun, gott samstarf og frumkvæði jafn miklu máli. Hér fyrir neðan má sjá dæmi um verkefni hjá eldri nemendum, en ég mun uppfæra síðuna reglulega með myndum af ykkar vinnu og samstarfi innan hópanna.
+                </p>
+              </div>
+
+              {/* Foreldrabox */}
+              <div className="mb-12 bg-indigo-50 border border-indigo-200 rounded-2xl p-6 shadow-sm">
+                <h3 className="text-lg font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                  <BookOpen size={20} className="text-indigo-600" />
+                  Fyrir foreldra og forráðamenn
+                </h3>
+                <p className="text-slate-700 text-sm leading-relaxed">
+                  Hér fylgir fræðigrein um verkefnið sem birtist í veftímaritinu Netlu. Hún er skrifuð af Kristjönu Skúladóttur, fyrrum samstarfskonu minni og upphafsmanni þessa verkefnis:<br/>
+                  <a href="https://ojs.hi.is/index.php/netla/article/view/3936/2535" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-800 font-bold underline mt-2 inline-block">
+                    Lesa greinina á Netlu
+                  </a>
+                </p>
+              </div>
+
+              <div className="mb-4">
+                <h3 className="text-2xl font-bold text-indigo-900 mb-6 flex items-center gap-3 border-b pb-3">
+                  <ImageIcon size={28} className="text-indigo-600" />
+                  Dæmi frá eldri nemendum
+                </h3>
+                <p className="text-slate-600 mb-6 text-lg">Hér fyrir neðan getið þið séð glæsileg verkefni sem eldri nemendur hafa gert áður. Þetta gefur góða hugmynd um hversu fjölbreytt og skemmtileg lokaniðurstaðan getur orðið!</p>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {[
+                    "Skapandi kennsla á unglingastigi.jpg",
+                    "Skapandi kennsla á unglingastigi (1).jpg",
+                    "Skapandi kennsla á unglingastigi (2).jpg",
+                    "Skapandi kennsla á unglingastigi (3).jpg",
+                    "B9DA3EAC-CB16-4D60-B85B-014A471B3361_1_105_c.jpeg",
+                    "B574E04E-E0B7-4DAB-A678-1D48728F4B55_1_105_c.jpeg",
+                    "34CB2C95-8B54-427F-9187-B9F306714394_1_105_c.jpeg"
+                  ].map((imgSrc, idx) => (
+                    <div key={idx} className="group relative rounded-xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-md transition-all aspect-square bg-slate-100 flex items-center justify-center">
+                      <img 
+                        src={imgSrc} 
+                        alt={`Verkefni eldri nemenda ${idx + 1}`} 
+                        className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = `https://placehold.co/400x400/e0e7ff/4f46e5?text=Mynd+${idx + 1}`;
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. SKIPULAG TAB */}
+          {activeTab === 'skipulag' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <h2 className="text-3xl font-bold text-slate-900 mb-10 flex items-center gap-3 border-b pb-4">
+                <Calendar className="text-indigo-600" size={32} />
+                Vikuskipulag (Tímalína)
+              </h2>
+
+              {/* Tímalína - Uppfærð með skjalinu */}
+              <div className="relative border-l-4 border-indigo-200 ml-5 md:ml-10 space-y-12 pb-8">
+                {projectData.weeks.map((week, idx) => (
+                  <div key={idx} className="relative pl-8 md:pl-12 group">
+                    {/* Punktur á línunni */}
+                    <div className="absolute -left-[22px] bg-indigo-600 text-white w-10 h-10 rounded-full border-4 border-white flex items-center justify-center font-bold shadow-md group-hover:bg-indigo-500 transition-colors">
+                      {idx + 1}
+                    </div>
+                    
+                    <div className="bg-white border border-slate-200 shadow-sm p-6 md:p-8 rounded-2xl group-hover:shadow-md group-hover:border-indigo-200 transition-all">
+                      <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 mb-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-block bg-indigo-100 text-indigo-800 font-bold px-4 py-1.5 rounded-lg text-sm tracking-widest uppercase">
+                            {week.week}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 font-medium px-3 py-1.5 rounded-lg text-sm border border-slate-200">
+                            <Clock size={16} className="text-slate-400" />
+                            {week.days}
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-2xl text-slate-900 mt-1 md:mt-0">{week.title}</h3>
+                      </div>
+                      
+                      <div className="text-slate-700 text-lg leading-relaxed bg-slate-50 p-6 rounded-xl border border-slate-100 mt-4">
+                        <p className="mb-6">{week.description}</p>
+                        
+                        {week.learningGoals && week.learningGoals.length > 0 && (
+                          <div className="mb-6">
+                            <h4 className="font-bold text-indigo-900 flex items-center gap-2 mb-3">
+                              <Target size={20} className="text-indigo-600" />
+                              Námsmarkmið
+                            </h4>
+                            <ul className="space-y-2 text-slate-600 ml-2">
+                              {week.learningGoals.map((goal, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span className="text-indigo-400 mt-1.5">•</span>
+                                  <span className="text-base">{goal}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {week.checklist && week.checklist.length > 0 && (
+                          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-4">
+                            <h4 className="font-bold text-slate-900 flex items-center gap-2 mb-4">
+                              <CheckSquare size={20} className="text-green-600" />
+                              Árangursviðmið (Gátlisti)
+                            </h4>
+                            <ul className="space-y-3">
+                              {week.checklist.map((item, i) => (
+                                <li key={i} className="flex items-start gap-3 group/item cursor-pointer hover:bg-slate-50 p-1.5 rounded transition-colors">
+                                  <div className="mt-1 flex-shrink-0 w-6 h-6 rounded border-2 border-slate-300 group-hover/item:border-green-500 bg-white transition-colors"></div>
+                                  <span className="text-slate-700 text-base font-medium">{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 3. STÆRÐFRÆÐIN / HJÁLPARGÖGN TAB */}
+          {activeTab === 'hjalpargogn' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-12">
+              
+              {/* === METRAKERFIÐ === */}
+              <div>
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                  <Ruler className="text-indigo-600" size={32} />
+                  Metrakerfið
+                </h2>
+                
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 shadow-sm">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-center border-collapse bg-white rounded-xl overflow-hidden shadow-sm">
+                      <thead>
+                        <tr className="bg-amber-100 text-amber-900">
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg">km</th>
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg">hm</th>
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg">dam</th>
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg bg-amber-200">m</th>
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg">dm</th>
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg bg-amber-200">cm</th>
+                          <th className="p-4 border border-amber-200 font-extrabold text-lg">mm</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="text-sm text-slate-600">
+                          <td className="p-3 border border-amber-100">Kílómetri</td>
+                          <td className="p-3 border border-amber-100">Hektómetri</td>
+                          <td className="p-3 border border-amber-100">Dekametri</td>
+                          <td className="p-3 border border-amber-100 font-bold text-amber-900 bg-amber-50">Metri</td>
+                          <td className="p-3 border border-amber-100">Desimetri</td>
+                          <td className="p-3 border border-amber-100 font-bold text-amber-900 bg-amber-50">Sentímetri</td>
+                          <td className="p-3 border border-amber-100">Millimetri</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <div className="mt-6 flex flex-col md:flex-row gap-4 justify-center items-center text-amber-900 font-medium">
+                    <div className="bg-white px-6 py-3 rounded-xl border border-amber-200 shadow-sm flex items-center gap-2">
+                      <span>Færa til <strong>hægri</strong> <span className="text-xl">👉</span></span>
+                      <span className="bg-amber-100 px-2 py-1 rounded font-bold">Margfalda með 10</span>
+                      <span className="text-slate-500 text-sm">(t.d. 1 m = 100 cm)</span>
+                    </div>
+                    <div className="bg-white px-6 py-3 rounded-xl border border-amber-200 shadow-sm flex items-center gap-2">
+                      <span><span className="text-xl">👈</span> Færa til <strong>vinstri</strong></span>
+                      <span className="bg-amber-100 px-2 py-1 rounded font-bold">Deila með 10</span>
+                      <span className="text-slate-500 text-sm">(t.d. 50 cm = 0,5 m)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* === FORMÚLUBLAÐ === */}
+              <div>
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                  <FileText className="text-indigo-600" size={32} />
+                  Formúlublaðið
+                </h2>
+                
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                  {/* Flatarmál og Ummál: Rétthyrningur */}
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                      <Square size={18} className="text-emerald-600" /> Rétthyrningur
+                    </h3>
+                    <div className="bg-white p-4 rounded-xl border border-emerald-100 font-mono text-sm text-slate-700 space-y-2">
+                      <p><span className="text-slate-400">Flatarmál:</span><br/> <strong>F = l · b</strong></p>
+                      <p className="pt-2 border-t border-emerald-50"><span className="text-slate-400">Ummál:</span><br/> <strong>U = l + l + b + b</strong></p>
+                    </div>
+                  </div>
+
+                  {/* Þríhyrningur */}
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600"><path d="M12 2L2 22h20L12 2z"/></svg>
+                      Þríhyrningur
+                    </h3>
+                    <div className="bg-white p-4 rounded-xl border border-emerald-100 font-mono text-sm text-slate-700 space-y-2">
+                      <p><span className="text-slate-400">Flatarmál:</span><br/> <strong>F = (g · h) / 2</strong></p>
+                      <p className="pt-2 border-t border-emerald-50"><span className="text-slate-400">Ummál:</span><br/> <strong>U = a + b + c</strong></p>
+                    </div>
+                  </div>
+
+                  {/* Hringur */}
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600"><circle cx="12" cy="12" r="10"/></svg>
+                      Hringur
+                    </h3>
+                    <div className="bg-white p-4 rounded-xl border border-emerald-100 font-mono text-sm text-slate-700 space-y-2">
+                      <p><span className="text-slate-400">Flatarmál:</span><br/> <strong>F = π · r²</strong></p>
+                      <p className="pt-2 border-t border-emerald-50"><span className="text-slate-400">Ummál:</span><br/> <strong>U = 2 · π · r</strong></p>
+                      <p className="text-xs text-slate-400 mt-1 italic">(π ≈ 3,14)</p>
+                    </div>
+                  </div>
+
+                  {/* Trapisa / Samsíðungur */}
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600"><path d="M3 18h18L17 6H7L3 18z"/></svg>
+                      Fjölhyrningar
+                    </h3>
+                    <div className="bg-white p-4 rounded-xl border border-emerald-100 font-mono text-sm text-slate-700 space-y-2">
+                      <p><span className="text-slate-400">Trapisa (Flatarmál):</span><br/> <strong>F = ((a+b) · h) / 2</strong></p>
+                      <p className="pt-2 border-t border-emerald-50"><span className="text-slate-400">Samsíðungur (Flatarmál):</span><br/> <strong>F = g · h</strong></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Rúmmál */}
+                  <div className="bg-purple-50 border border-purple-200 rounded-2xl p-6 shadow-sm">
+                    <h3 className="text-xl font-bold text-purple-900 mb-3 flex items-center gap-2">
+                      <Box size={20} className="text-purple-600" /> Rúmmál
+                    </h3>
+                    <p className="text-purple-800 text-sm mb-4">Notað til að finna heildarrými (plássið í herberginu eða húsinu).</p>
+                    <div className="bg-white p-4 rounded-xl border border-purple-100 font-mono text-slate-700">
+                      <span className="text-xs text-slate-400 block mb-1">Kassi / Herbergi:</span>
+                      <strong className="text-lg">R = Lengd × Breidd × Hæð</strong>
+                    </div>
+                  </div>
+
+                  {/* Hlutföll */}
+                  <div className="bg-rose-50 border border-rose-200 rounded-2xl p-6 shadow-sm">
+                    <h3 className="text-xl font-bold text-rose-900 mb-3 flex items-center gap-2">
+                      <Percent size={20} className="text-rose-600" /> Hlutföll og Mælikvarði
+                    </h3>
+                    <p className="text-rose-800 text-sm mb-4">Sýnir stærð á teikningu miðað við raunveruleika.</p>
+                    <div className="bg-white p-4 rounded-xl border border-rose-100 text-slate-700 text-sm">
+                      <p>Ef mælikvarðinn er <strong>1:50</strong> þá þýðir það að:</p>
+                      <p className="font-mono mt-2 bg-slate-50 p-3 rounded font-bold text-base text-rose-900 text-center border border-rose-100">1 cm á blaði = 50 cm í raunveruleikanum</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* === REIKNIVÉLAR === */}
+              <div className="pt-8 border-t border-slate-200">
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                  <Calculator className="text-indigo-600" size={32} />
+                  Reiknivélar og stækkun
+                </h2>
+                
+                <div className="grid lg:grid-cols-2 gap-8">
+                  
+                  {/* HLUTFALLS REIKNIVÉL (Báðar áttir) */}
+                  <div className="bg-white border-2 border-indigo-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                    <h3 className="text-xl font-bold text-indigo-900 mb-4 border-b border-indigo-100 pb-2">
+                      A. Hlutfalls-reiknivél
+                    </h3>
+                    
+                    <div className="mb-6 flex items-center gap-3 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                      <label className="text-sm font-bold text-indigo-900 uppercase">Mælikvarði 1 :</label>
+                      <input 
+                        type="number" 
+                        value={scaleFactor}
+                        onChange={(e) => setScaleFactor(Number(e.target.value) || 1)}
+                        className="w-24 px-3 py-1.5 border border-indigo-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-lg font-bold text-slate-800 shadow-inner"
+                      />
+                    </div>
+
+                    <div className="space-y-6 flex-1">
+                      {/* Átt 1: Raunveruleiki -> Líkan */}
+                      <div className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div className="text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center gap-2">
+                          <ArrowRightLeft size={16} /> Finna lengd á teikningu/líkani
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <label className="block text-xs text-slate-500 mb-1">Raunveruleg lengd</label>
+                            <div className="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden shadow-inner focus-within:ring-2 focus-within:ring-indigo-500">
+                              <input 
+                                type="number" step="0.1" value={calc1Meters} onChange={(e) => setCalc1Meters(e.target.value)}
+                                placeholder="t.d. 4.5" className="w-full px-3 py-2 outline-none font-bold text-slate-800"
+                              />
+                              <span className="bg-slate-100 px-3 py-2 text-slate-500 font-semibold border-l border-slate-200">m</span>
+                            </div>
+                          </div>
+                          <div className="text-3xl font-light text-slate-300">=</div>
+                          <div className="flex-1">
+                            <label className="block text-xs text-indigo-600 mb-1 font-bold">Stærð á blaði</label>
+                            <div className="bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-200 font-extrabold text-indigo-700 text-xl flex justify-between items-center">
+                              {getModelCm()} <span className="text-sm text-indigo-400">cm</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Átt 2: Líkan -> Raunveruleiki (Öfug) */}
+                      <div className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div className="text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center gap-2">
+                          <ArrowRightLeft size={16} /> Finna raunverulega lengd (Öfugt)
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <label className="block text-xs text-slate-500 mb-1">Mælt á blaði/líkani</label>
+                            <div className="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden shadow-inner focus-within:ring-2 focus-within:ring-indigo-500">
+                              <input 
+                                type="number" step="0.1" value={calc2Cm} onChange={(e) => setCalc2Cm(e.target.value)}
+                                placeholder="t.d. 8.0" className="w-full px-3 py-2 outline-none font-bold text-slate-800"
+                              />
+                              <span className="bg-slate-100 px-3 py-2 text-slate-500 font-semibold border-l border-slate-200">cm</span>
+                            </div>
+                          </div>
+                          <div className="text-3xl font-light text-slate-300">=</div>
+                          <div className="flex-1">
+                            <label className="block text-xs text-emerald-600 mb-1 font-bold">Raunveruleikinn</label>
+                            <div className="bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200 font-extrabold text-emerald-700 text-xl flex justify-between items-center">
+                              {getRealMeters()} <span className="text-sm text-emerald-400">m</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* A4 YFIR Í A3 STÆKKUNARVÉL */}
+                  <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                    <h3 className="text-xl font-bold text-orange-900 mb-2 flex items-center gap-2">
+                      <Maximize size={24} className="text-orange-600" />
+                      B. Stækkun: Færa riss af A4 yfir á A3
+                    </h3>
+                    <p className="text-orange-800 text-sm mb-6 bg-white p-3 rounded-lg border border-orange-100">
+                      Blaðsíða <strong>A3 er nákvæmlega 141% stærri</strong> en blaðsíða A4 (á lengd og breidd). 
+                      Til að láta húsið líta nákvæmlega eins út þarftu að margfalda allar lengdir á rissinu þínu (A4) með tölunni <strong>1,41</strong>.
+                    </p>
+
+                    <div className="bg-white p-6 rounded-xl border border-orange-100 shadow-sm flex flex-col items-center justify-center flex-1">
+                      <div className="w-full mb-6">
+                        <label className="block text-sm font-bold text-slate-600 mb-2 text-center">1. Mældu lengd á rissinu (A4)</label>
+                        <div className="flex justify-center items-center">
+                          <input 
+                            type="number" step="0.1" value={a4Length} onChange={(e) => setA4Length(e.target.value)}
+                            placeholder="Settu inn cm" className="w-48 px-4 py-3 border-2 border-slate-300 rounded-xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-2xl font-bold text-center text-slate-800 transition-all shadow-inner"
+                          />
+                          <span className="ml-3 font-bold text-slate-400 text-xl">cm</span>
+                        </div>
+                      </div>
+
+                      <div className="text-orange-300 mb-4">
+                        <ArrowRightLeft size={32} className="rotate-90 md:rotate-0" />
+                      </div>
+
+                      <div className="w-full bg-gradient-to-br from-orange-100 to-orange-50 p-6 rounded-xl border border-orange-200 text-center shadow-inner">
+                        <label className="block text-sm font-bold text-orange-800 uppercase tracking-widest mb-2">Þetta á að vera á A3 blaðinu:</label>
+                        <div className="text-5xl font-extrabold text-orange-600 flex justify-center items-baseline gap-2">
+                          {getA3Length()} <span className="text-2xl text-orange-400 font-bold">cm</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 4. SKIL OG MAT TAB */}
+          {activeTab === 'namsmat' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-12">
+              
+              {/* Hæfniviðmið */}
+              <div>
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                  <Target className="text-indigo-600" size={32} />
+                  Hæfniviðmið
+                </h2>
+                <p className="text-slate-600 mb-6">Þessi hæfniviðmið úr Aðalnámskrá liggja til grundvallar í verkefninu:</p>
+                <div className="grid md:grid-cols-2 gap-6">
+                  {projectData.competences.map((comp, idx) => (
+                    <div key={idx} className="bg-white border border-slate-200 shadow-sm rounded-xl p-6">
+                      <h3 className="font-bold text-xl text-indigo-900 mb-4">{comp.title}</h3>
+                      <ul className="space-y-3">
+                        {comp.items.map((item, itemIdx) => (
+                          <li key={itemIdx} className="text-slate-700 flex items-start gap-3 text-base">
+                            <span className="text-indigo-400 mt-1">•</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-1 gap-12">
+                {/* Kröfur um skil */}
+                <div>
+                  <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                    <CheckSquare className="text-indigo-600" size={32} />
+                    Kröfur um skil
+                  </h2>
+                  <div className="grid md:grid-cols-3 gap-6">
+                    {projectData.requirements.map((req, idx) => (
+                      <div key={idx} className="flex flex-col gap-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <CheckCircle2 className="text-green-500" size={32} />
+                        <span className="text-slate-800 font-medium text-lg leading-snug">{req}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Matskvarði (Rubrics) */}
+                <div>
+                  <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                    <Award className="text-indigo-600" size={32} />
+                    Matskvarðar
+                  </h2>
+                  <p className="text-slate-600 mb-6 text-lg">Verkefnið ykkar verður metið út frá faglegri hæfni, hópvinnu og sjálfstæðum vinnubrögðum:</p>
+                  
+                  <div className="space-y-10">
+                    {projectData.rubrics.map((rubricSection, sectionIdx) => (
+                      <div key={sectionIdx} className="overflow-x-auto rounded-2xl border border-slate-200 shadow-md">
+                        <div className="bg-slate-800 text-white p-5 font-bold text-xl flex items-center gap-3">
+                          <CheckCircle2 size={24} className="text-indigo-300" />
+                          {rubricSection.title}
+                        </div>
+                        <table className="w-full text-left bg-white border-collapse table-fixed">
+                          <thead>
+                            <tr className="bg-slate-100 border-b border-slate-200 text-slate-800">
+                              <th className="p-5 font-bold text-lg w-[22%] bg-slate-100 border-r border-white">
+                                Hæfni
+                              </th>
+                              <th className="p-5 font-bold text-lg w-[26%] bg-green-200 text-green-900 tracking-wide border-r border-white">
+                                MILT
+                              </th>
+                              <th className="p-5 font-bold text-lg w-[26%] bg-yellow-200 text-yellow-900 tracking-wide border-r border-white">
+                                KRYDDAÐ
+                              </th>
+                              <th className="p-5 font-bold text-lg w-[26%] bg-red-200 text-red-900 tracking-wide">
+                                STERKT
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {rubricSection.rows.map((row, idx) => (
+                              <tr key={idx} className="transition-colors border-b border-slate-100 last:border-0">
+                                <td className="p-5 font-bold text-slate-800 border-r border-slate-200 bg-white align-top">
+                                  {row.category}
+                                </td>
+                                <td className="p-5 text-green-900 bg-green-50 border-r border-white text-base leading-relaxed align-top">
+                                  {row.basic}
+                                </td>
+                                <td className="p-5 text-yellow-900 bg-yellow-50 border-r border-white text-base leading-relaxed align-top">
+                                  {row.good}
+                                </td>
+                                <td className="p-5 font-medium text-red-900 bg-red-50 border-r border-white text-base leading-relaxed align-top">
+                                  {row.excellent}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          )}
+
+          {/* 5. AUKAVERKEFNI TAB */}
+          {activeTab === 'aukaverkefni' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-10">
+              <div>
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                  <Star className="text-indigo-600" size={32} />
+                  Aukaverkefni
+                </h2>
+                <p className="text-lg text-slate-700 mb-8">Fyrir þá sem eru fljótir að vinna eða vilja takast á við auka áskorun í arkitektúrnum. Hér eru nokkrar spennandi hugmyndir!</p>
+                
+                <div className="grid md:grid-cols-2 gap-8">
+                  {/* Aukaverkefni 1 */}
+                  <div className="bg-white border-2 border-indigo-100 rounded-2xl p-6 shadow-sm hover:border-indigo-300 transition-all">
+                    <h3 className="text-xl font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                      <span className="bg-indigo-100 text-indigo-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">1</span>
+                      Garðhönnun og Lóð
+                    </h3>
+                    <p className="text-slate-600 mb-4">Hannaðu garðinn í kringum húsið! Teiknaðu verönd, tré, stíga eða bílskúr. Reiknaðu út flatarmál grasflatarinnar og finndu út hvað það myndi kosta að þökuleggja hann.</p>
+                  </div>
+
+                  {/* Aukaverkefni 2 */}
+                  <div className="bg-white border-2 border-emerald-100 rounded-2xl p-6 shadow-sm hover:border-emerald-300 transition-all">
+                    <h3 className="text-xl font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                      <span className="bg-emerald-100 text-emerald-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">2</span>
+                      Húsgögn í mælikvarða
+                    </h3>
+                    <p className="text-slate-600 mb-4">Mældu húsgögn heima hjá þér (t.d. rúm, sófa eða eldhúsborð). Notaðu hlutfallsreiknivélina og smíðaðu pínulítil húsgögn úr pappa sem passa nákvæmlega inn í herbergin þín.</p>
+                  </div>
+
+                  {/* Aukaverkefni 3 */}
+                  <div className="bg-white border-2 border-amber-100 rounded-2xl p-6 shadow-sm hover:border-amber-300 transition-all md:col-span-2">
+                    <h3 className="text-xl font-bold text-amber-900 mb-3 flex items-center gap-2">
+                      <span className="bg-amber-100 text-amber-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">3</span>
+                      Kostnaðaráætlun (Verðlagning)
+                    </h3>
+                    <p className="text-slate-600 mb-4">Farðu á vefsíðu hjá byggingavöruverslun (t.d. BYKO eða Húsasmiðjunni) og finndu parket eða flísar. Notaðu flatarmálið sem þú reiknaðir fyrir herbergin og finndu út hvað það myndi kosta að leggja ný gólfefni á allt húsið!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 6. MYNDIR AF NEMENDUM TAB */}
+          {activeTab === 'myndir' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-8">
+              <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3 border-b pb-4">
+                <Camera className="text-indigo-600" size={32} />
+                Myndagallerí
+              </h2>
+              <p className="text-lg text-slate-700 mb-8">Hér munu birtast skemmtilegar myndir af vinnuferlinu, skissunum og glæsilegum lokaafurðum ykkar!</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1, 2, 3, 4, 5, 6].map((item) => (
+                  <div key={item} className="bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl aspect-video flex flex-col items-center justify-center text-slate-400 group hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer">
+                    <Camera size={40} className="mb-3 opacity-50 group-hover:text-indigo-500 group-hover:opacity-100 group-hover:scale-110 transition-all" />
+                    <span className="font-medium group-hover:text-indigo-700">Mynd {item} kemur fljótlega</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </main>
+
+      {/* Fótur */}
+      <footer className="max-w-7xl mx-auto px-6 mt-20 pb-10 text-center text-slate-500">
+        <div className="bg-slate-200 h-px w-full mb-8"></div>
+        <p className="flex items-center justify-center gap-2 font-medium">
+          Ertu með spurningar eða pælingar? 
+          <a href="#" className="text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 px-4 py-2 rounded-full transition-colors">
+            <Mail size={18}/> Senda póst á kennara
+          </a>
+        </p>
+      </footer>
+    </div>
+  );
+}
